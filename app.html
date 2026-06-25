@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anvoice App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root {
+  --bg: #0C0C0E;
+  --bg2: #111116;
+  --bg3: #16161D;
+  --bg4: #1C1C26;
+  --border: #22222E;
+  --border2: #2E2E3E;
+  --accent: #7C3AED;
+  --accent2: #6D28D9;
+  --accent-glow: rgba(124,58,237,0.18);
+  --text: #F0EFF8;
+  --muted: #8884A0;
+  --dim: #4A4860;
+  --green: #22C55E;
+  --red: #EF4444;
+  --yellow: #F59E0B;
+  --sidebar-w: 280px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;}
+
+/* ── AUTH SCREEN ── */
+#auth-screen{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  z-index:1000;
+}
+.auth-box{
+  width:100%;max-width:420px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:18px;
+  padding:44px 40px;text-align:center;
+}
+.auth-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:28px;}
+.auth-logo img{width:36px;height:36px;}
+.auth-logo span{font-size:20px;font-weight:700;letter-spacing:-0.02em;}
+.auth-title{font-size:22px;font-weight:600;letter-spacing:-0.02em;margin-bottom:6px;}
+.auth-sub{font-size:13px;color:var(--muted);margin-bottom:28px;}
+.auth-input{
+  width:100%;background:var(--bg4);border:1px solid var(--border2);
+  border-radius:9px;padding:11px 14px;color:var(--text);font-size:14px;
+  font-family:'Inter',sans-serif;outline:none;margin-bottom:12px;
+  transition:border-color .2s;
+}
+.auth-input:focus{border-color:var(--accent);}
+.auth-input::placeholder{color:var(--dim);}
+.auth-btn{
+  width:100%;background:var(--accent);border:none;border-radius:9px;
+  padding:12px;color:#fff;font-size:14px;font-weight:600;
+  font-family:'Inter',sans-serif;cursor:pointer;
+  transition:background .2s,transform .15s;margin-bottom:16px;
+}
+.auth-btn:hover{background:var(--accent2);transform:translateY(-1px);}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:4px 0 16px;color:var(--dim);font-size:12px;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.auth-google{
+  width:100%;background:var(--bg4);border:1px solid var(--border2);border-radius:9px;
+  padding:11px;color:var(--muted);font-size:14px;font-weight:500;
+  font-family:'Inter',sans-serif;cursor:pointer;transition:border-color .2s,color .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.auth-google:hover{border-color:var(--border2);color:var(--text);}
+.auth-switch{font-size:13px;color:var(--muted);margin-top:20px;}
+.auth-switch a{color:#A78BFA;text-decoration:none;cursor:pointer;}
+.auth-switch a:hover{text-decoration:underline;}
+.auth-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:10px 14px;font-size:13px;color:#FCA5A5;margin-bottom:12px;display:none;text-align:left;}
+.plan-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);border-radius:100px;padding:3px 10px;font-size:11px;font-weight:600;color:#A78BFA;letter-spacing:.04em;}
+
+/* ── UPGRADE MODAL ── */
+#upgrade-modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);
+  z-index:900;display:none;align-items:center;justify-content:center;
+}
+#upgrade-modal.open{display:flex;}
+.upgrade-box{
+  background:var(--bg3);border:1px solid rgba(124,58,237,.4);border-radius:20px;
+  padding:44px 40px;max-width:480px;width:calc(100% - 40px);text-align:center;
+  position:relative;
+}
+.upgrade-icon{font-size:40px;margin-bottom:16px;}
+.upgrade-box h2{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:8px;}
+.upgrade-box p{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+.upgrade-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;}
+.upgrade-card{
+  background:var(--bg4);border:1px solid var(--border2);border-radius:12px;padding:20px;text-align:left;
+  cursor:pointer;transition:border-color .2s,transform .2s;
+}
+.upgrade-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.upgrade-card.featured{border-color:rgba(124,58,237,.5);background:linear-gradient(160deg,#16132A,var(--bg4));}
+.upgrade-card .uc-badge{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#A78BFA;margin-bottom:8px;}
+.upgrade-card .uc-price{font-family:'Fraunces',serif;font-size:30px;font-weight:300;color:var(--text);letter-spacing:-0.02em;}
+.upgrade-card .uc-per{font-size:12px;color:var(--muted);}
+.upgrade-card .uc-lifetime{font-size:11px;color:var(--green);margin-top:2px;font-weight:600;}
+.upgrade-feats{list-style:none;text-align:left;margin-bottom:28px;}
+.upgrade-feats li{font-size:13px;color:var(--muted);padding:5px 0;display:flex;align-items:center;gap:8px;}
+.upgrade-feats li::before{content:"✓";color:var(--green);font-weight:700;flex-shrink:0;}
+.upgrade-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer;line-height:1;padding:4px;}
+.upgrade-close:hover{color:var(--text);}
+.btn-upgrade{
+  width:100%;background:var(--accent);border:none;border-radius:10px;
+  padding:13px;color:#fff;font-size:14px;font-weight:700;
+  font-family:'Inter',sans-serif;cursor:pointer;
+  transition:background .2s,box-shadow .2s;
+}
+.btn-upgrade:hover{background:var(--accent2);box-shadow:0 6px 24px rgba(124,58,237,.4);}
+.btn-continue{
+  background:none;border:1px solid var(--border2);border-radius:10px;
+  padding:10px;color:var(--muted);font-size:13px;font-weight:500;
+  font-family:'Inter',sans-serif;cursor:pointer;width:100%;margin-top:10px;
+  transition:color .2s,border-color .2s;
+}
+.btn-continue:hover{color:var(--text);border-color:var(--border2);}
+.notes-counter{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);
+  border-radius:100px;padding:4px 12px;font-size:12px;color:#FCA5A5;
+  font-weight:500;margin-bottom:20px;
+}
+
+/* ── APP SHELL ── */
+#app{display:none;height:100vh;flex-direction:column;}
+#app.visible{display:flex;}
+
+/* TOP BAR */
+.topbar{
+  height:52px;background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0;
+  justify-content:space-between;
+}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.topbar-logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+.topbar-logo img{width:26px;height:26px;}
+.topbar-logo span{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-0.02em;}
+.topbar-sep{width:1px;height:20px;background:var(--border);}
+.topbar-nav{display:flex;gap:2px;}
+.topbar-nav button{
+  background:none;border:none;color:var(--muted);font-size:13px;font-weight:500;
+  padding:6px 12px;border-radius:7px;cursor:pointer;font-family:'Inter',sans-serif;
+  transition:color .2s,background .2s;
+}
+.topbar-nav button:hover{color:var(--text);background:rgba(255,255,255,.05);}
+.topbar-nav button.active{color:var(--text);background:rgba(255,255,255,.07);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.user-pill{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:100px;
+  padding:5px 12px 5px 6px;cursor:pointer;transition:border-color .2s;
+}
+.user-pill:hover{border-color:var(--border2);}
+.user-avatar{
+  width:24px;height:24px;border-radius:50%;background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.user-name{font-size:13px;font-weight:500;color:var(--muted);}
+.upgrade-pill{
+  background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);
+  border-radius:100px;padding:5px 12px;font-size:12px;font-weight:600;
+  color:#A78BFA;cursor:pointer;transition:background .2s;
+}
+.upgrade-pill:hover{background:rgba(124,58,237,.25);}
+
+/* BODY */
+.app-body{display:flex;flex:1;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;
+}
+.sidebar-head{padding:14px 16px;border-bottom:1px solid var(--border);}
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:7px 10px;
+}
+.search-box input{
+  flex:1;background:none;border:none;color:var(--text);font-size:13px;
+  font-family:'Inter',sans-serif;outline:none;
+}
+.search-box input::placeholder{color:var(--dim);}
+.search-icon{color:var(--dim);font-size:13px;flex-shrink:0;}
+.sidebar-section{padding:10px 16px 4px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);}
+.notes-list{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;padding:4px 8px;}
+.note-item{
+  padding:10px 10px;border-radius:9px;cursor:pointer;
+  transition:background .15s;border:1px solid transparent;margin-bottom:2px;
+}
+.note-item:hover{background:var(--bg3);}
+.note-item.active{background:var(--bg4);border-color:var(--border);}
+.note-item-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.note-item-meta{font-size:11px;color:var(--dim);display:flex;gap:6px;align-items:center;}
+.note-pin{color:var(--accent);font-size:10px;}
+.note-tag{background:rgba(124,58,237,.12);color:#A78BFA;font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border);}
+.free-bar-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px;}
+.free-bar-track{background:var(--bg4);border-radius:100px;height:4px;overflow:hidden;}
+.free-bar-fill{background:linear-gradient(90deg,var(--accent),#A78BFA);height:100%;border-radius:100px;transition:width .4s;}
+.free-bar-cta{margin-top:10px;font-size:12px;color:#A78BFA;text-align:center;cursor:pointer;font-weight:500;}
+.free-bar-cta:hover{text-decoration:underline;}
+
+/* MAIN PANEL */
+.main-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* RECORD PANEL */
+#record-panel{
+  flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 20px;
+}
+#record-panel.active{display:flex;}
+.record-ring{
+  width:120px;height:120px;border-radius:50%;
+  background:linear-gradient(135deg,var(--bg3),var(--bg4));
+  border:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;position:relative;margin-bottom:24px;
+}
+.record-ring:hover{border-color:var(--accent);box-shadow:0 0 30px var(--accent-glow);}
+.record-ring.recording{
+  border-color:var(--red);
+  box-shadow:0 0 0 0 rgba(239,68,68,.4);
+  animation:ring-pulse 1.5s ease-in-out infinite;
+}
+@keyframes ring-pulse{
+  0%{box-shadow:0 0 0 0 rgba(239,68,68,.4);}
+  70%{box-shadow:0 0 0 20px rgba(239,68,68,0);}
+  100%{box-shadow:0 0 0 0 rgba(239,68,68,0);}
+}
+.record-icon{font-size:36px;}
+.record-timer{font-size:36px;font-weight:300;letter-spacing:-.02em;font-family:'Fraunces',serif;color:var(--text);margin-bottom:8px;}
+.record-status{font-size:13px;color:var(--muted);margin-bottom:32px;}
+.wave-vis{display:flex;align-items:center;gap:3px;height:36px;margin-bottom:32px;}
+.wave-vis span{width:3px;background:var(--accent);border-radius:2px;opacity:.5;}
+.record-controls{display:flex;gap:12px;}
+.rec-btn{
+  background:var(--bg3);border:1px solid var(--border2);border-radius:10px;
+  padding:10px 20px;color:var(--text);font-size:13px;font-weight:500;
+  font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;
+}
+.rec-btn:hover{background:var(--bg4);border-color:var(--border2);}
+.rec-btn.primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:600;}
+.rec-btn.primary:hover{background:var(--accent2);}
+.rec-btn.danger{border-color:rgba(239,68,68,.3);color:var(--red);}
+.rec-btn.danger:hover{background:rgba(239,68,68,.08);}
+
+/* FORMAT PANEL - shown after transcription */
+#format-panel{
+  flex:1;display:none;flex-direction:column;overflow:hidden;
+}
+#format-panel.active{display:flex;}
+.format-topbar{
+  padding:14px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap;
+}
+.format-back{
+  background:none;border:1px solid var(--border);border-radius:7px;
+  padding:6px 12px;color:var(--muted);font-size:12px;font-weight:500;
+  font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;
+}
+.format-back:hover{color:var(--text);border-color:var(--border2);}
+.format-style-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.style-btn{
+  background:var(--bg3);border:1px solid var(--border);border-radius:7px;
+  padding:6px 12px;color:var(--muted);font-size:12px;font-weight:500;
+  font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;
+}
+.style-btn:hover{border-color:var(--border2);color:var(--text);}
+.style-btn.active{background:rgba(124,58,237,.15);border-color:rgba(124,58,237,.4);color:#A78BFA;}
+.format-actions{margin-left:auto;display:flex;gap:8px;}
+.icon-btn{
+  background:var(--bg3);border:1px solid var(--border);border-radius:7px;
+  padding:6px 12px;color:var(--muted);font-size:12px;font-weight:500;
+  font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;
+}
+.icon-btn:hover{border-color:var(--border2);color:var(--text);}
+.icon-btn.save{background:var(--accent);border-color:transparent;color:#fff;font-weight:600;}
+.icon-btn.save:hover{background:var(--accent2);}
+.format-body{flex:1;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;}
+.format-col{display:flex;flex-direction:column;overflow:hidden;}
+.format-col:first-child{border-right:1px solid var(--border);}
+.format-col-head{
+  padding:12px 20px;border-bottom:1px solid var(--border);
+  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.format-col-body{flex:1;overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.transcript-text{font-size:14px;color:var(--muted);line-height:1.8;}
+.output-area{
+  width:100%;height:100%;min-height:200px;background:none;border:none;
+  color:var(--text);font-size:14px;line-height:1.8;font-family:'Inter',sans-serif;
+  resize:none;outline:none;
+}
+.processing-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;gap:14px;color:var(--muted);
+}
+.spin{
+  width:28px;height:28px;border:2px solid var(--border2);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* NOTE VIEW */
+#note-panel{
+  flex:1;display:none;flex-direction:column;overflow:hidden;
+}
+#note-panel.active{display:flex;}
+.note-view-head{
+  padding:20px 28px 16px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.note-view-title{
+  font-size:20px;font-weight:600;color:var(--text);letter-spacing:-.02em;
+  margin-bottom:6px;outline:none;width:100%;background:none;border:none;
+  font-family:'Inter',sans-serif;
+}
+.note-view-title:focus{opacity:.9;}
+.note-view-meta{font-size:12px;color:var(--dim);display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.note-view-tag{background:rgba(124,58,237,.1);color:#A78BFA;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;}
+.note-view-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.note-view-body{flex:1;overflow-y:auto;padding:24px 28px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.note-view-section{margin-bottom:24px;}
+.note-view-section-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;}
+.note-view-content{font-size:14px;color:var(--muted);line-height:1.8;white-space:pre-wrap;outline:none;}
+.note-view-content:focus{color:var(--text);}
+
+/* EMPTY STATE */
+#empty-panel{
+  flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;color:var(--muted);text-align:center;padding:40px;
+}
+#empty-panel.active{display:flex;}
+.empty-icon{font-size:48px;opacity:.4;}
+.empty-title{font-size:16px;font-weight:500;color:var(--text);}
+.empty-sub{font-size:13px;color:var(--muted);max-width:300px;line-height:1.6;}
+
+/* SETTINGS PANEL */
+#settings-panel{
+  flex:1;display:none;flex-direction:column;overflow:hidden;
+}
+#settings-panel.active{display:flex;}
+.settings-body{flex:1;overflow-y:auto;padding:32px;max-width:700px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.settings-section{margin-bottom:32px;}
+.settings-section h3{font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.settings-row:last-child{border-bottom:none;}
+.settings-row-label{font-size:13px;color:var(--text);}
+.settings-row-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.settings-row-val{font-size:13px;color:var(--muted);}
+.toggle{
+  width:36px;height:20px;background:var(--border2);border-radius:100px;
+  cursor:pointer;position:relative;transition:background .2s;border:none;
+}
+.toggle.on{background:var(--accent);}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:14px;height:14px;border-radius:50%;background:#fff;
+  transition:transform .2s;
+}
+.toggle.on::after{transform:translateX(16px);}
+.int-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.int-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:14px 16px;display:flex;align-items:center;justify-content:space-between;
+}
+.int-card-left{display:flex;align-items:center;gap:10px;}
+.int-icon{font-size:20px;}
+.int-name{font-size:13px;font-weight:500;color:var(--text);}
+.int-plan{font-size:11px;color:var(--muted);}
+.int-btn{
+  background:var(--bg4);border:1px solid var(--border2);border-radius:6px;
+  padding:5px 10px;color:var(--muted);font-size:12px;font-weight:500;
+  font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;
+}
+.int-btn:hover{color:var(--text);border-color:var(--accent);}
+.int-btn.pro{color:#A78BFA;border-color:rgba(124,58,237,.3);}
+.danger-btn{
+  background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);
+  border-radius:8px;padding:9px 16px;color:var(--red);font-size:13px;font-weight:500;
+  font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;
+}
+.danger-btn:hover{background:rgba(239,68,68,.15);}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--bg3);border:1px solid var(--border2);border-radius:10px;
+  padding:11px 20px;font-size:13px;font-weight:500;color:var(--text);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:999;
+  transition:transform .3s ease;pointer-events:none;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* UPLOAD ZONE */
+.upload-zone{
+  border:2px dashed var(--border2);border-radius:12px;padding:28px;text-align:center;
+  cursor:pointer;transition:border-color .2s;margin:20px 0;
+}
+.upload-zone:hover{border-color:var(--accent);}
+.upload-zone p{font-size:13px;color:var(--muted);margin-top:8px;}
+
+/* PRO GATE overlay for locked features */
+.pro-gate{
+  position:relative;pointer-events:none;
+}
+.pro-gate::after{
+  content:'PRO';position:absolute;top:8px;right:8px;
+  background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.3);
+  border-radius:4px;padding:2px 6px;font-size:10px;font-weight:700;
+  color:#A78BFA;letter-spacing:.04em;pointer-events:none;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH SCREEN ══ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <img src="data:image/png;base64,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" alt="Anvoice">
+      <span>anvoice</span>
+    </div>
+    <h1 class="auth-title" id="auth-title">Welcome back</h1>
+    <p class="auth-sub" id="auth-sub">Sign in to your workspace</p>
+    <div class="auth-error" id="auth-error"></div>
+    <input type="email" class="auth-input" id="auth-email" placeholder="Work email" autocomplete="email">
+    <input type="password" class="auth-input" id="auth-pass" placeholder="Password" autocomplete="current-password">
+    <div id="auth-name-row" style="display:none">
+      <input type="text" class="auth-input" id="auth-name" placeholder="Full name">
+    </div>
+    <button class="auth-btn" id="auth-submit-btn" onclick="doAuth()">Sign in</button>
+    <div class="auth-divider">or</div>
+    <button class="auth-google" onclick="doGoogleAuth()">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Continue with Google
+    </button>
+    <p class="auth-switch" id="auth-switch">Don't have an account? <a onclick="toggleAuthMode()">Create one free</a></p>
+  </div>
+</div>
+
+<!-- ══ UPGRADE MODAL ══ -->
+<div id="upgrade-modal">
+  <div class="upgrade-box">
+    <button class="upgrade-close" onclick="closeUpgrade()">✕</button>
+    <div class="upgrade-icon">🚀</div>
+    <h2>You've used all 20 free notes</h2>
+    <p>Upgrade to Pro to unlock unlimited recordings, integrations, multi-format output, and everything else that makes Anvoice powerful.</p>
+    <div class="notes-counter">📊 20 / 20 notes used</div>
+    <div class="upgrade-cards">
+      <div class="upgrade-card featured" onclick="goPro()">
+        <div class="uc-badge">⚡ Most Popular</div>
+        <div class="uc-price">$16<span class="uc-per">/mo</span></div>
+        <div class="uc-lifetime">or $69 lifetime →</div>
+      </div>
+      <div class="upgrade-card" onclick="goTeam()">
+        <div class="uc-badge">🏢 Team</div>
+        <div class="uc-price">$29<span class="uc-per">/seat</span></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">min 2 seats</div>
+      </div>
+    </div>
+    <ul class="upgrade-feats">
+      <li>Unlimited voice notes & recordings</li>
+      <li>Multi-format output (email, Slack, action items)</li>
+      <li>Notion, Slack, HubSpot, Salesforce integrations</li>
+      <li>Speaker name tagging</li>
+      <li>Audio file uploads (MP3, WAV, M4A)</li>
+      <li>Custom output templates</li>
+      <li>Priority AI processing</li>
+    </ul>
+    <button class="btn-upgrade" onclick="goPro()">Upgrade to Pro — 7-day free trial</button>
+    <button class="btn-continue" onclick="closeUpgrade()">Maybe later</button>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <a class="topbar-logo" href="#">
+        <img src="data:image/png;base64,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" alt="Anvoice">
+        <span>anvoice</span>
+      </a>
+      <div class="topbar-sep"></div>
+      <div class="topbar-nav">
+        <button class="active" onclick="showView('record',this)">🎙️ Record</button>
+        <button onclick="showView('notes',this)">📋 Notes</button>
+        <button onclick="showView('settings',this)">⚙️ Settings</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="upgrade-pill" id="plan-pill" onclick="openUpgrade()">Free Plan</span>
+      <div class="user-pill" onclick="toggleUserMenu()">
+        <div class="user-avatar" id="user-av">?</div>
+        <span class="user-name" id="user-nm">Account</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="app-body">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-head">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Search notes…" id="search-input" oninput="searchNotes(this.value)">
+        </div>
+      </div>
+      <div class="sidebar-section">Recent Notes</div>
+      <div class="notes-list" id="notes-list"></div>
+      <div class="sidebar-footer">
+        <div class="free-bar-label">
+          <span id="free-label">0 / 20 notes used</span>
+          <span id="free-pct">0%</span>
+        </div>
+        <div class="free-bar-track"><div class="free-bar-fill" id="free-fill" style="width:0%"></div></div>
+        <div class="free-bar-cta" onclick="openUpgrade()" id="free-cta" style="display:none">Upgrade to Pro for unlimited →</div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-panel">
+
+      <!-- RECORD -->
+      <div id="record-panel" class="active">
+        <div class="record-ring" id="record-ring" onclick="toggleRecord()">
+          <span class="record-icon" id="record-icon">🎙️</span>
+        </div>
+        <div class="record-timer" id="record-timer">0:00</div>
+        <div class="record-status" id="record-status">Tap to start recording</div>
+        <div class="wave-vis" id="wave-vis" style="display:none"></div>
+
+        <!-- Upload option (Pro) -->
+        <div style="width:100%;max-width:420px;">
+          <div class="upload-zone" id="upload-zone" onclick="triggerUpload()">
+            <div style="font-size:28px;">📁</div>
+            <p>Upload audio file (MP3, WAV, M4A)</p>
+            <p style="font-size:11px;margin-top:4px;color:var(--dim);">Pro feature — upgrade to unlock</p>
+          </div>
+          <input type="file" id="file-input" accept="audio/*" style="display:none" onchange="handleFileUpload(this)">
+        </div>
+
+        <div class="record-controls" id="record-controls" style="display:none">
+          <button class="rec-btn danger" onclick="cancelRecord()">✕ Cancel</button>
+          <button class="rec-btn primary" onclick="stopAndProcess()">✓ Done & Format</button>
+        </div>
+      </div>
+
+      <!-- FORMAT -->
+      <div id="format-panel">
+        <div class="format-topbar">
+          <button class="format-back" onclick="backToRecord()">← Back</button>
+          <div class="format-style-btns">
+            <button class="style-btn active" onclick="applyStyle('meeting',this)">📋 Meeting Notes</button>
+            <button class="style-btn" onclick="applyStyle('email',this)">✉️ Email Draft</button>
+            <button class="style-btn" onclick="applyStyle('actions',this)">✅ Action Items</button>
+            <button class="style-btn" onclick="applyStyle('bullets',this)">• Bullet List</button>
+            <button class="style-btn" onclick="applyStyle('slack',this)">💬 Slack Update</button>
+          </div>
+          <div class="format-actions">
+            <button class="icon-btn" onclick="copyOutput()">📋 Copy</button>
+            <button class="icon-btn" onclick="exportTxt()">⬇ Export</button>
+            <button class="icon-btn save" onclick="saveNote()">💾 Save Note</button>
+          </div>
+        </div>
+        <div class="format-body">
+          <div class="format-col">
+            <div class="format-col-head">Raw Transcript</div>
+            <div class="format-col-body">
+              <div class="transcript-text" id="raw-transcript">Your transcript will appear here…</div>
+            </div>
+          </div>
+          <div class="format-col">
+            <div class="format-col-head">
+              <span>Formatted Output</span>
+              <span id="format-model" style="font-size:10px;color:var(--dim);">via Groq AI</span>
+            </div>
+            <div class="format-col-body">
+              <div id="format-processing" class="processing-state" style="display:none">
+                <div class="spin"></div>
+                <span>AI is formatting your note…</span>
+              </div>
+              <textarea class="output-area" id="output-area" placeholder="Formatted output will appear here…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTE VIEW -->
+      <div id="note-panel">
+        <div class="note-view-head">
+          <input class="note-view-title" id="note-title" value="Untitled Note" onblur="updateNoteTitle()">
+          <div class="note-view-meta">
+            <span id="note-date">—</span>
+            <span class="note-view-tag" id="note-style-tag">Meeting Notes</span>
+          </div>
+          <div class="note-view-actions">
+            <button class="icon-btn" onclick="copyCurrentNote()">📋 Copy</button>
+            <button class="icon-btn" onclick="exportCurrentNote()">⬇ Export</button>
+            <button class="icon-btn" onclick="pinCurrentNote()">📌 Pin</button>
+            <button class="icon-btn" onclick="deleteCurrentNote()" style="color:var(--red);border-color:rgba(239,68,68,.2);">🗑 Delete</button>
+          </div>
+        </div>
+        <div class="note-view-body">
+          <div class="note-view-section">
+            <div class="note-view-section-label">Formatted Output</div>
+            <div class="note-view-content" id="note-output" contenteditable="true" onblur="updateNoteContent()"></div>
+          </div>
+          <div class="note-view-section">
+            <div class="note-view-section-label">Raw Transcript</div>
+            <div class="note-view-content" id="note-transcript" style="color:var(--dim);font-size:13px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPTY -->
+      <div id="empty-panel">
+        <div class="empty-icon">🎙️</div>
+        <div class="empty-title">No note selected</div>
+        <div class="empty-sub">Record something new or pick a note from the list on the left.</div>
+        <button class="rec-btn primary" style="margin-top:8px" onclick="showView('record',null)">Start Recording</button>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="settings-panel">
+        <div class="settings-body">
+          <div class="settings-section">
+            <h3>Account</h3>
+            <div class="settings-row">
+              <div><div class="settings-row-label" id="set-email">—</div><div class="settings-row-sub">Email address</div></div>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-row-label">Plan</div></div>
+              <span class="plan-badge" id="set-plan">Free</span>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-row-label">Notes used</div></div>
+              <span class="settings-row-val" id="set-notes-count">0 / 20</span>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-row-label">Upgrade to Pro</div><div class="settings-row-sub">Unlock unlimited notes, integrations & more</div></div>
+              <button class="int-btn pro" onclick="openUpgrade()">Upgrade →</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Preferences</h3>
+            <div class="settings-row">
+              <div><div class="settings-row-label">Remove filler words</div><div class="settings-row-sub">Remove "um", "uh", "like" from output</div></div>
+              <button class="toggle on" id="toggle-filler" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-row-label">Auto-save notes</div><div class="settings-row-sub">Save formatted output automatically after recording</div></div>
+              <button class="toggle on" id="toggle-autosave" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-row-label">Default output style</div></div>
+              <select style="background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:6px 10px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;cursor:pointer;">
+                <option>Meeting Notes</option>
+                <option>Action Items</option>
+                <option>Email Draft</option>
+                <option>Bullet List</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Integrations <span style="font-size:11px;color:var(--muted);font-weight:400;margin-left:6px;">Pro feature</span></h3>
+            <div class="int-grid">
+              <div class="int-card">
+                <div class="int-card-left"><div class="int-icon">📝</div><div><div class="int-name">Notion</div><div class="int-plan">Auto-sync notes to Notion</div></div></div>
+                <button class="int-btn pro" onclick="openUpgrade()">Connect</button>
+              </div>
+              <div class="int-card">
+                <div class="int-card-left"><div class="int-icon">💬</div><div><div class="int-name">Slack</div><div class="int-plan">Post summaries to channels</div></div></div>
+                <button class="int-btn pro" onclick="openUpgrade()">Connect</button>
+              </div>
+              <div class="int-card">
+                <div class="int-card-left"><div class="int-icon">🟠</div><div><div class="int-name">HubSpot</div><div class="int-plan">Log calls to CRM</div></div></div>
+                <button class="int-btn pro" onclick="openUpgrade()">Connect</button>
+              </div>
+              <div class="int-card">
+                <div class="int-card-left"><div class="int-icon">☁️</div><div><div class="int-name">Salesforce</div><div class="int-plan">Auto-log deal notes</div></div></div>
+                <button class="int-btn pro" onclick="openUpgrade()">Connect</button>
+              </div>
+              <div class="int-card">
+                <div class="int-card-left"><div class="int-icon">⚡</div><div><div class="int-name">Zapier</div><div class="int-plan">Connect 1000+ apps</div></div></div>
+                <button class="int-btn pro" onclick="openUpgrade()">Connect</button>
+              </div>
+              <div class="int-card">
+                <div class="int-card-left"><div class="int-icon">📄</div><div><div class="int-name">Google Docs</div><div class="int-plan">Export to Docs</div></div></div>
+                <button class="int-btn pro" onclick="openUpgrade()">Connect</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Danger Zone</h3>
+            <div class="settings-row">
+              <div><div class="settings-row-label">Sign out</div><div class="settings-row-sub">Sign out of this browser</div></div>
+              <button class="danger-btn" onclick="signOut()">Sign out</button>
+            </div>
+            <div class="settings-row">
+              <div><div class="settings-row-label">Delete all notes</div><div class="settings-row-sub">Permanently delete all your notes</div></div>
+              <button class="danger-btn" onclick="deleteAllNotes()">Delete all</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-panel -->
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIG — PASTE YOUR KEYS HERE
+// ══════════════════════════════════════════
+const CONFIG = {
+  supabaseUrl:  "https://ndroicqgbqjzisetwwwt.supabase.co",
+  supabaseKey:  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kcm9pY3FnYnFqemlzZXR3d3d0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIzOTI0NzMsImV4cCI6MjA5Nzk2ODQ3M30.8hKKzqM8sPK2Rxlxd_cJ8OZZGuz4oro0aY7C4Yiq5pg",
+  groqKey:      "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",
+  proPayUrl:    "YOUR_PAYMENT_LINK",      // add your Pioneer link when ready
+  teamPayUrl:   "YOUR_TEAM_PAYMENT_LINK"  // add your Pioneer team link when ready
+};
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let STATE = {
+  user: null,
+  notes: [],
+  currentNote: null,
+  isRecording: false,
+  mediaRecorder: null,
+  audioChunks: [],
+  timerInterval: null,
+  seconds: 0,
+  rawTranscript: "",
+  currentStyle: "meeting",
+  isPro: false,
+  authMode: "login" // login | signup
+};
+
+const FREE_LIMIT = 20;
+
+// ══════════════════════════════════════════
+// SUPABASE WRAPPER (no library needed)
+// ══════════════════════════════════════════
+async function sb(method, path, body) {
+  if (!CONFIG.supabaseUrl || CONFIG.supabaseUrl === "YOUR_SUPABASE_URL") {
+    console.warn("Supabase not configured — running in demo mode");
+    return null;
+  }
+  const token = localStorage.getItem("sb_token");
+  const headers = {
+    "apikey": CONFIG.supabaseKey,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+  };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  try {
+    const res = await fetch(CONFIG.supabaseUrl + path, {
+      method, headers,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json();
+    if (!res.ok) throw data;
+    return data;
+  } catch(e) {
+    console.error("Supabase error:", e);
+    return null;
+  }
+}
+
+async function sbAuth(action, email, password, name) {
+  if (!CONFIG.supabaseUrl || CONFIG.supabaseUrl === "YOUR_SUPABASE_URL") return null;
+  const endpoint = action === "signup" ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password";
+  const body = action === "signup"
+    ? { email, password, data: { full_name: name } }
+    : { email, password };
+  const res = await fetch(CONFIG.supabaseUrl + endpoint, {
+    method: "POST",
+    headers: { "apikey": CONFIG.supabaseKey, "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  return await res.json();
+}
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+let authMode = "login";
+
+function toggleAuthMode() {
+  authMode = authMode === "login" ? "signup" : "login";
+  document.getElementById("auth-title").textContent = authMode === "login" ? "Welcome back" : "Create your account";
+  document.getElementById("auth-sub").textContent = authMode === "login" ? "Sign in to your workspace" : "Start with 20 free voice notes";
+  document.getElementById("auth-submit-btn").textContent = authMode === "login" ? "Sign in" : "Create account";
+  document.getElementById("auth-name-row").style.display = authMode === "signup" ? "block" : "none";
+  document.getElementById("auth-switch").innerHTML = authMode === "login"
+    ? "Don't have an account? <a onclick=\"toggleAuthMode()\">Create one free</a>"
+    : "Already have an account? <a onclick=\"toggleAuthMode()\">Sign in</a>";
+  document.getElementById("auth-pass").setAttribute("autocomplete", authMode === "signup" ? "new-password" : "current-password");
+}
+
+async function doAuth() {
+  const email = document.getElementById("auth-email").value.trim();
+  const pass  = document.getElementById("auth-pass").value;
+  const name  = document.getElementById("auth-name").value.trim();
+  const errEl = document.getElementById("auth-error");
+  errEl.style.display = "none";
+
+  if (!email || !pass) { showErr("Please enter your email and password."); return; }
+  if (authMode === "signup" && pass.length < 8) { showErr("Password must be at least 8 characters."); return; }
+
+  document.getElementById("auth-submit-btn").textContent = "Please wait…";
+  document.getElementById("auth-submit-btn").disabled = true;
+
+  // DEMO MODE — if no Supabase configured
+  if (!CONFIG.supabaseUrl || CONFIG.supabaseUrl === "YOUR_SUPABASE_URL") {
+    STATE.user = { email, name: name || email.split("@")[0] };
+    loadDemoNotes();
+    enterApp();
+    return;
+  }
+
+  const result = await sbAuth(authMode, email, pass, name);
+  document.getElementById("auth-submit-btn").disabled = false;
+  document.getElementById("auth-submit-btn").textContent = authMode === "login" ? "Sign in" : "Create account";
+
+  if (result && result.access_token) {
+    localStorage.setItem("sb_token", result.access_token);
+    localStorage.setItem("sb_user", JSON.stringify(result.user));
+    STATE.user = result.user;
+    await loadNotes();
+    enterApp();
+  } else {
+    const msg = result?.error_description || result?.msg || "Authentication failed. Please check your credentials.";
+    showErr(msg);
+  }
+}
+
+function showErr(msg) {
+  const el = document.getElementById("auth-error");
+  el.textContent = msg;
+  el.style.display = "block";
+  document.getElementById("auth-submit-btn").disabled = false;
+  document.getElementById("auth-submit-btn").textContent = authMode === "login" ? "Sign in" : "Create account";
+}
+
+async function doGoogleAuth() {
+  if (!CONFIG.supabaseUrl || CONFIG.supabaseUrl === "YOUR_SUPABASE_URL") {
+    STATE.user = { email: "demo@anvoice.app", name: "Demo User" };
+    loadDemoNotes();
+    enterApp();
+    return;
+  }
+  window.location.href = CONFIG.supabaseUrl + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(window.location.href);
+}
+
+function enterApp() {
+  document.getElementById("auth-screen").style.display = "none";
+  document.getElementById("app").classList.add("visible");
+  const u = STATE.user;
+  const displayName = u?.user_metadata?.full_name || u?.name || u?.email || "User";
+  const initial = displayName[0].toUpperCase();
+  document.getElementById("user-av").textContent = initial;
+  document.getElementById("user-nm").textContent = displayName.split(" ")[0];
+  document.getElementById("set-email").textContent = u?.email || "—";
+  renderNotesList();
+  updateFreeBar();
+  showPanel("empty-panel");
+}
+
+function signOut() {
+  localStorage.removeItem("sb_token");
+  localStorage.removeItem("sb_user");
+  STATE = { ...STATE, user: null, notes: [], currentNote: null };
+  document.getElementById("auth-screen").style.display = "flex";
+  document.getElementById("app").classList.remove("visible");
+  document.getElementById("auth-error").style.display = "none";
+}
+
+// ══════════════════════════════════════════
+// NOTES — LOCAL STORAGE (works without Supabase)
+// ══════════════════════════════════════════
+function getNoteKey() {
+  return "anvoice_notes_" + (STATE.user?.email || "demo");
+}
+
+function saveNotesLocal() {
+  localStorage.setItem(getNoteKey(), JSON.stringify(STATE.notes));
+}
+
+function loadNotesLocal() {
+  try {
+    return JSON.parse(localStorage.getItem(getNoteKey()) || "[]");
+  } catch { return []; }
+}
+
+async function loadNotes() {
+  // First load from localStorage (instant)
+  STATE.notes = loadNotesLocal();
+  // Then try Supabase
+  if (CONFIG.supabaseUrl && CONFIG.supabaseUrl !== "YOUR_SUPABASE_URL") {
+    const uid = STATE.user?.id;
+    if (uid) {
+      const rows = await sb("GET", `/rest/v1/notes?user_id=eq.${uid}&order=created_at.desc`);
+      if (rows && Array.isArray(rows)) {
+        STATE.notes = rows;
+        saveNotesLocal();
+      }
+    }
+  }
+}
+
+function loadDemoNotes() {
+  STATE.notes = loadNotesLocal();
+}
+
+async function persistNote(note) {
+  // Always save locally
+  const idx = STATE.notes.findIndex(n => n.id === note.id);
+  if (idx >= 0) STATE.notes[idx] = note;
+  else STATE.notes.unshift(note);
+  saveNotesLocal();
+  // Try Supabase
+  if (CONFIG.supabaseUrl && CONFIG.supabaseUrl !== "YOUR_SUPABASE_URL" && STATE.user?.id) {
+    note.user_id = STATE.user.id;
+    if (idx >= 0) {
+      await sb("PATCH", `/rest/v1/notes?id=eq.${note.id}`, note);
+    } else {
+      await sb("POST", "/rest/v1/notes", note);
+    }
+  }
+}
+
+async function deleteNote(id) {
+  STATE.notes = STATE.notes.filter(n => n.id !== id);
+  saveNotesLocal();
+  if (CONFIG.supabaseUrl && CONFIG.supabaseUrl !== "YOUR_SUPABASE_URL") {
+    await sb("DELETE", `/rest/v1/notes?id=eq.${id}`);
+  }
+}
+
+// ══════════════════════════════════════════
+// RECORDING
+// ══════════════════════════════════════════
+async function toggleRecord() {
+  if (STATE.isRecording) {
+    stopAndProcess();
+  } else {
+    startRecord();
+  }
+}
+
+async function startRecord() {
+  // Check free limit
+  const freeNotes = STATE.notes.filter(n => !n.is_demo).length;
+  if (!STATE.isPro && freeNotes >= FREE_LIMIT) {
+    openUpgrade(); return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    STATE.audioChunks = [];
+    STATE.mediaRecorder = new MediaRecorder(stream);
+    STATE.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) STATE.audioChunks.push(e.data); };
+    STATE.mediaRecorder.start(100);
+    STATE.isRecording = true;
+
+    document.getElementById("record-ring").classList.add("recording");
+    document.getElementById("record-icon").textContent = "⏹";
+    document.getElementById("record-status").textContent = "Recording… tap to stop";
+    document.getElementById("record-controls").style.display = "flex";
+    document.getElementById("wave-vis").style.display = "flex";
+    buildWaveVis();
+    startTimer();
+  } catch(e) {
+    showToast("⚠️ Microphone access denied. Please allow microphone in browser settings.");
+  }
+}
+
+function buildWaveVis() {
+  const vis = document.getElementById("wave-vis");
+  vis.innerHTML = "";
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement("span");
+    s.style.cssText = `height:${10+Math.random()*90}%;animation:wave ${.6+Math.random()*.8}s ease-in-out ${Math.random()*.4}s infinite alternate;`;
+    vis.appendChild(s);
+  }
+}
+
+function startTimer() {
+  STATE.seconds = 0;
+  clearInterval(STATE.timerInterval);
+  STATE.timerInterval = setInterval(() => {
+    STATE.seconds++;
+    const m = Math.floor(STATE.seconds/60);
+    const s = (STATE.seconds%60).toString().padStart(2,"0");
+    document.getElementById("record-timer").textContent = m+":"+s;
+  }, 1000);
+}
+
+function cancelRecord() {
+  if (STATE.mediaRecorder) {
+    STATE.mediaRecorder.stream.getTracks().forEach(t => t.stop());
+    STATE.mediaRecorder = null;
+  }
+  STATE.isRecording = false;
+  clearInterval(STATE.timerInterval);
+  resetRecordUI();
+}
+
+function resetRecordUI() {
+  document.getElementById("record-ring").classList.remove("recording");
+  document.getElementById("record-icon").textContent = "🎙️";
+  document.getElementById("record-status").textContent = "Tap to start recording";
+  document.getElementById("record-timer").textContent = "0:00";
+  document.getElementById("record-controls").style.display = "none";
+  document.getElementById("wave-vis").style.display = "none";
+  document.getElementById("wave-vis").innerHTML = "";
+}
+
+async function stopAndProcess() {
+  if (!STATE.mediaRecorder) return;
+  clearInterval(STATE.timerInterval);
+  STATE.isRecording = false;
+
+  return new Promise(resolve => {
+    STATE.mediaRecorder.onstop = async () => {
+      const blob = new Blob(STATE.audioChunks, { type: "audio/webm" });
+      STATE.mediaRecorder.stream.getTracks().forEach(t => t.stop());
+      STATE.mediaRecorder = null;
+      resetRecordUI();
+      showPanel("format-panel");
+      await transcribeAudio(blob);
+      resolve();
+    };
+    STATE.mediaRecorder.stop();
+  });
+}
+
+// ══════════════════════════════════════════
+// TRANSCRIPTION (Whisper via Groq)
+// ══════════════════════════════════════════
+async function transcribeAudio(blob) {
+  document.getElementById("raw-transcript").textContent = "⏳ Transcribing…";
+  document.getElementById("output-area").value = "";
+  document.getElementById("format-processing").style.display = "flex";
+  document.getElementById("output-area").style.display = "none";
+
+  STATE.rawTranscript = "";
+
+  try {
+    if (!CONFIG.groqKey || CONFIG.groqKey === "YOUR_GROQ_API_KEY") {
+      // Demo mode — fake transcript
+      await sleep(1200);
+      STATE.rawTranscript = "This is a demo transcript. Connect your Groq API key in the CONFIG section of this file to enable real AI transcription. Once connected, Anvoice will transcribe your voice recordings and format them automatically.";
+    } else {
+      // Real Groq Whisper transcription
+      const formData = new FormData();
+      formData.append("file", blob, "recording.webm");
+      formData.append("model", "whisper-large-v3");
+      formData.append("response_format", "text");
+      const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + CONFIG.groqKey },
+        body: formData
+      });
+      if (!res.ok) throw new Error(await res.text());
+      STATE.rawTranscript = await res.text();
+    }
+
+    // Remove filler words if enabled
+    if (document.getElementById("toggle-filler").classList.contains("on")) {
+      STATE.rawTranscript = STATE.rawTranscript.replace(/(um|uh|like|you know|basically|literally|actually|sort of|kind of),?\s*/gi, " ").replace(/\s+/g, " ").trim();
+    }
+
+    document.getElementById("raw-transcript").textContent = STATE.rawTranscript;
+    await formatWithAI(STATE.rawTranscript, STATE.currentStyle);
+  } catch(e) {
+    document.getElementById("raw-transcript").textContent = "⚠️ Transcription failed: " + e.message;
+    document.getElementById("format-processing").style.display = "none";
+    document.getElementById("output-area").style.display = "block";
+    showToast("⚠️ Transcription error — check your Groq API key");
+  }
+}
+
+async function handleFileUpload(input) {
+  if (!STATE.isPro) { openUpgrade(); input.value = ""; return; }
+  const file = input.files[0];
+  if (!file) return;
+  showPanel("format-panel");
+  await transcribeAudio(file);
+}
+
+function triggerUpload() {
+  if (!STATE.isPro) { openUpgrade(); return; }
+  document.getElementById("file-input").click();
+}
+
+// ══════════════════════════════════════════
+// AI FORMATTING (Groq LLM)
+// ══════════════════════════════════════════
+const PROMPTS = {
+  meeting: `You are a professional meeting notes formatter. Transform the transcript below into clean, structured meeting notes with these sections: ## Summary, ## Key Decisions, ## Action Items (with owners if mentioned), ## Next Steps. Be concise and professional. Remove all filler words.`,
+  email:   `You are a professional email writer. Transform the transcript below into a polished, ready-to-send email. Include Subject line, greeting, body paragraphs, and a professional sign-off. Tone: professional but warm.`,
+  actions: `You are a productivity assistant. Extract all action items, tasks, and commitments from the transcript below. Format as a numbered list. For each item include: the task, who is responsible (if mentioned), and deadline (if mentioned). Bold the action verb.`,
+  bullets: `You are a note-taking assistant. Transform the transcript below into clean, scannable bullet points organized by topic. Group related points together under bold headers. Remove all filler words and redundancy.`,
+  slack:   `You are a Slack message writer. Transform the transcript below into a concise, friendly Slack update. Use Slack markdown (*bold*, _italic_). Keep it under 200 words. Include key points and any action items. Start with a brief one-liner summary.`
+};
+
+async function formatWithAI(transcript, style) {
+  document.getElementById("format-processing").style.display = "flex";
+  document.getElementById("output-area").style.display = "none";
+
+  try {
+    if (!CONFIG.groqKey || CONFIG.groqKey === "YOUR_GROQ_API_KEY") {
+      await sleep(800);
+      const demoOutputs = {
+        meeting: "## Summary
+Demo recording processed successfully. Connect your Groq API key to enable real AI formatting.
+
+## Action Items
+- [ ] Add Groq API key to CONFIG in app.html
+- [ ] Test with a real recording
+
+## Next Steps
+Follow the CONNECT.md guide to set up your API keys.",
+        email:   "Subject: Following up on our conversation
+
+Hi,
+
+This is a demo email output. Connect your Groq API key to get real AI-formatted emails from your voice recordings.
+
+Best regards",
+        actions: "1. **Add** Groq API key to the CONFIG section
+2. **Test** a real voice recording
+3. **Deploy** the app to GitHub Pages",
+        bullets: "• Demo mode active
+• Connect Groq API key in CONFIG section
+• Real transcription needs Groq Whisper API
+• Formatting needs Groq LLM API",
+        slack:   "*Demo output* — Groq API key not configured yet.
+
+*Actions:*
+• Add API key to CONFIG section in app.html
+• See CONNECT.md for full setup guide"
+      };
+      document.getElementById("output-area").value = demoOutputs[style] || demoOutputs.meeting;
+    } else {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + CONFIG.groqKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "llama3-70b-8192",
+          max_tokens: 1024,
+          messages: [
+            { role: "system", content: PROMPTS[style] },
+            { role: "user", content: "Transcript:
+
+" + transcript }
+          ]
+        })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err?.error?.message || "Groq API error");
+      }
+      const data = await res.json();
+      document.getElementById("output-area").value = data.choices[0].message.content;
+    }
+  } catch(e) {
+    document.getElementById("output-area").value = "⚠️ Formatting failed: " + e.message + "
+
+Raw transcript:
+" + transcript;
+    showToast("⚠️ AI formatting error");
+  }
+
+  document.getElementById("format-processing").style.display = "none";
+  document.getElementById("output-area").style.display = "block";
+}
+
+async function applyStyle(style, btn) {
+  STATE.currentStyle = style;
+  document.querySelectorAll(".style-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (STATE.rawTranscript) await formatWithAI(STATE.rawTranscript, style);
+}
+
+// ══════════════════════════════════════════
+// SAVE / MANAGE NOTES
+// ══════════════════════════════════════════
+async function saveNote() {
+  const freeNotes = STATE.notes.filter(n => !n.is_demo).length;
+  if (!STATE.isPro && freeNotes >= FREE_LIMIT) { openUpgrade(); return; }
+
+  const note = {
+    id: "note_" + Date.now(),
+    title: generateTitle(STATE.rawTranscript),
+    raw_transcript: STATE.rawTranscript,
+    output: document.getElementById("output-area").value,
+    style: STATE.currentStyle,
+    created_at: new Date().toISOString(),
+    pinned: false,
+    user_id: STATE.user?.id || null
+  };
+
+  await persistNote(note);
+  renderNotesList();
+  updateFreeBar();
+  selectNote(note.id);
+  showPanel("note-panel");
+  showToast("✓ Note saved");
+
+  // Auto back to record
+  setTimeout(() => backToRecord(), 300);
+
+  // Check if hitting limit soon
+  const newCount = STATE.notes.filter(n => !n.is_demo).length;
+  if (!STATE.isPro && newCount >= FREE_LIMIT - 3) {
+    showToast("⚠️ " + (FREE_LIMIT - newCount) + " free notes remaining — consider upgrading");
+  }
+}
+
+function generateTitle(transcript) {
+  if (!transcript) return "Voice Note";
+  const words = transcript.trim().split(" ").slice(0,6).join(" ");
+  return words.length > 3 ? words + "…" : "Voice Note";
+}
+
+function renderNotesList(filter) {
+  const list = document.getElementById("notes-list");
+  let notes = STATE.notes;
+  if (filter) notes = notes.filter(n => n.title?.toLowerCase().includes(filter) || n.output?.toLowerCase().includes(filter));
+  const pinned = notes.filter(n => n.pinned);
+  const rest   = notes.filter(n => !n.pinned);
+  const sorted = [...pinned, ...rest];
+
+  if (sorted.length === 0) {
+    list.innerHTML = `<div style="padding:24px 10px;text-align:center;color:var(--dim);font-size:13px;">No notes yet.<br>Record your first voice note!</div>`;
+    return;
+  }
+
+  list.innerHTML = sorted.map(n => {
+    const date = new Date(n.created_at).toLocaleDateString("en", {month:"short", day:"numeric"});
+    const active = STATE.currentNote?.id === n.id ? "active" : "";
+    const pin = n.pinned ? `<span class="note-pin">📌</span>` : "";
+    const styleLabels = {meeting:"Meeting",email:"Email",actions:"Actions",bullets:"Bullets",slack:"Slack"};
+    const tag = `<span class="note-tag">${styleLabels[n.style]||"Note"}</span>`;
+    return `<div class="note-item ${active}" onclick="selectNote('${n.id}')">
+      <div class="note-item-title">${pin}${escHtml(n.title||"Untitled")}</div>
+      <div class="note-item-meta">${date}${tag}</div>
+    </div>`;
+  }).join("");
+}
+
+function selectNote(id) {
+  STATE.currentNote = STATE.notes.find(n => n.id === id);
+  if (!STATE.currentNote) return;
+  const n = STATE.currentNote;
+  document.getElementById("note-title").value = n.title || "Untitled";
+  document.getElementById("note-date").textContent = new Date(n.created_at).toLocaleString("en", {month:"long",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const styleLabels = {meeting:"Meeting Notes",email:"Email Draft",actions:"Action Items",bullets:"Bullet List",slack:"Slack Update"};
+  document.getElementById("note-style-tag").textContent = styleLabels[n.style] || "Note";
+  document.getElementById("note-output").textContent = n.output || "";
+  document.getElementById("note-transcript").textContent = n.raw_transcript || "";
+  showPanel("note-panel");
+  renderNotesList();
+
+  // Activate Notes tab
+  document.querySelectorAll(".topbar-nav button").forEach((b,i) => b.classList.toggle("active", i===1));
+}
+
+async function updateNoteTitle() {
+  if (!STATE.currentNote) return;
+  STATE.currentNote.title = document.getElementById("note-title").value || "Untitled";
+  await persistNote(STATE.currentNote);
+  renderNotesList();
+}
+
+async function updateNoteContent() {
+  if (!STATE.currentNote) return;
+  STATE.currentNote.output = document.getElementById("note-output").textContent;
+  await persistNote(STATE.currentNote);
+}
+
+async function pinCurrentNote() {
+  if (!STATE.currentNote) return;
+  STATE.currentNote.pinned = !STATE.currentNote.pinned;
+  await persistNote(STATE.currentNote);
+  renderNotesList();
+  showToast(STATE.currentNote.pinned ? "📌 Note pinned" : "Note unpinned");
+}
+
+async function deleteCurrentNote() {
+  if (!STATE.currentNote) return;
+  if (!confirm("Delete this note? This cannot be undone.")) return;
+  await deleteNote(STATE.currentNote.id);
+  STATE.currentNote = null;
+  renderNotesList();
+  updateFreeBar();
+  showPanel("empty-panel");
+  showToast("🗑 Note deleted");
+}
+
+async function deleteAllNotes() {
+  if (!confirm("Delete ALL notes permanently? This cannot be undone.")) return;
+  for (const n of STATE.notes) await deleteNote(n.id);
+  STATE.notes = [];
+  STATE.currentNote = null;
+  renderNotesList();
+  updateFreeBar();
+  showPanel("empty-panel");
+  showToast("All notes deleted");
+}
+
+// ══════════════════════════════════════════
+// COPY / EXPORT
+// ══════════════════════════════════════════
+async function copyOutput() {
+  const txt = document.getElementById("output-area").value;
+  if (!txt) return;
+  await navigator.clipboard.writeText(txt);
+  showToast("📋 Copied to clipboard");
+}
+
+function exportTxt() {
+  const txt = document.getElementById("output-area").value;
+  if (!txt) return;
+  download("anvoice_note.txt", txt);
+}
+
+async function copyCurrentNote() {
+  if (!STATE.currentNote) return;
+  await navigator.clipboard.writeText(STATE.currentNote.output || "");
+  showToast("📋 Copied to clipboard");
+}
+
+function exportCurrentNote() {
+  if (!STATE.currentNote) return;
+  download((STATE.currentNote.title || "note") + ".txt", STATE.currentNote.output || "");
+}
+
+function download(name, content) {
+  const a = document.createElement("a");
+  a.href = "data:text/plain;charset=utf-8," + encodeURIComponent(content);
+  a.download = name;
+  a.click();
+}
+
+// ══════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════
+function searchNotes(query) {
+  renderNotesList(query.toLowerCase());
+}
+
+// ══════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════
+function showPanel(id) {
+  ["record-panel","format-panel","note-panel","empty-panel","settings-panel"].forEach(p => {
+    document.getElementById(p).classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+}
+
+function showView(view, btn) {
+  if (btn) {
+    document.querySelectorAll(".topbar-nav button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  if (view === "record") { showPanel("record-panel"); }
+  else if (view === "notes") {
+    if (STATE.currentNote) showPanel("note-panel");
+    else showPanel("empty-panel");
+  } else if (view === "settings") {
+    showPanel("settings-panel");
+    updateSettingsUI();
+  }
+}
+
+function backToRecord() {
+  showPanel("record-panel");
+  document.querySelectorAll(".topbar-nav button").forEach((b,i) => b.classList.toggle("active", i===0));
+}
+
+function updateFreeBar() {
+  const count = STATE.notes.length;
+  const pct = Math.min(100, Math.round((count / FREE_LIMIT) * 100));
+  document.getElementById("free-label").textContent = count + " / " + FREE_LIMIT + " notes used";
+  document.getElementById("free-pct").textContent = pct + "%";
+  document.getElementById("free-fill").style.width = pct + "%";
+  document.getElementById("free-cta").style.display = (!STATE.isPro && count >= FREE_LIMIT - 5) ? "block" : "none";
+  if (STATE.isPro) {
+    document.getElementById("free-label").textContent = "∞ Unlimited notes (Pro)";
+    document.getElementById("free-pct").textContent = "";
+    document.getElementById("free-fill").style.width = "100%";
+    document.getElementById("free-cta").style.display = "none";
+  }
+}
+
+function updateSettingsUI() {
+  const count = STATE.notes.length;
+  document.getElementById("set-notes-count").textContent = STATE.isPro ? "Unlimited" : count + " / " + FREE_LIMIT;
+  document.getElementById("set-plan").textContent = STATE.isPro ? "Pro ✓" : "Free";
+  document.getElementById("set-email").textContent = STATE.user?.email || "—";
+}
+
+function openUpgrade() { document.getElementById("upgrade-modal").classList.add("open"); }
+function closeUpgrade() { document.getElementById("upgrade-modal").classList.remove("open"); }
+
+function goPro() {
+  if (CONFIG.proPayUrl && CONFIG.proPayUrl !== "YOUR_PAYMENT_LINK") {
+    window.open(CONFIG.proPayUrl, "_blank");
+  } else {
+    showToast("💳 Add your payment link to CONFIG.proPayUrl in app.html");
+    closeUpgrade();
+  }
+}
+
+function goTeam() {
+  if (CONFIG.teamPayUrl && CONFIG.teamPayUrl !== "YOUR_TEAM_PAYMENT_LINK") {
+    window.open(CONFIG.teamPayUrl, "_blank");
+  } else {
+    showToast("💳 Add your team payment link to CONFIG.teamPayUrl in app.html");
+    closeUpgrade();
+  }
+}
+
+function toggleUserMenu() { showView("settings", null); }
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ══════════════════════════════════════════
+// AUTO LOGIN ON RELOAD
+// ══════════════════════════════════════════
+(function init() {
+  const stored = localStorage.getItem("sb_user");
+  if (stored) {
+    try {
+      STATE.user = JSON.parse(stored);
+      loadNotesLocal();
+      STATE.notes = loadNotesLocal();
+      enterApp();
+    } catch(e) {
+      localStorage.removeItem("sb_user");
+    }
+  }
+
+  // Add waveform CSS
+  const style = document.createElement("style");
+  style.textContent = `
+    @keyframes wave{0%{transform:scaleY(.3)}50%{transform:scaleY(1)}100%{transform:scaleY(.3)}}
+    .wave-vis span{display:inline-block;width:3px;background:var(--accent);border-radius:2px;opacity:.7;}
+  `;
+  document.head.appendChild(style);
+})();
+</script>
+</body>
+</html>
